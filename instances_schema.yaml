@@ -1,0 +1,22 @@
+title: "Fire Detection Input Instance"
+description: "Schema for input instances for fire detection model"
+type: object
+properties:
+  image:
+    type: string
+    description: "Base64 encoded image string"
+    example: "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+  image_url:
+    type: string
+    description: "Google Cloud Storage URI for image or video file"
+    example: "gs://my-bucket/images/fire-test.jpg"
+    pattern: "^gs://.*"
+  video_url:
+    type: string
+    description: "Google Cloud Storage URI specifically for video files"
+    example: "gs://my-bucket/videos/fire-test.mp4"
+    pattern: "^gs://.*\\.(mp4|avi|mov|mkv|flv|wmv|webm)$"
+oneOf:
+  - required: [image]
+  - required: [image_url]
+  - required: [video_url]

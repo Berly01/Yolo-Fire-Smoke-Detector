@@ -1,0 +1,163 @@
+title: "Fire Detection Prediction Output"
+description: "Schema for prediction output from fire detection model"
+type: object
+properties:
+  status:
+    type: string
+    enum: [success, failed]
+    description: "Status of the prediction"
+    example: "success"
+  type:
+    type: string
+    enum: [image, video]
+    description: "Type of media analyzed"
+    example: "video"
+  source:
+    type: string
+    description: "Source URI or identifier of the analyzed media"
+    example: "gs://my-bucket/videos/fire-test.mp4"
+  error:
+    type: string
+    description: "Error message if status is failed"
+    example: "Failed to process video"
+  video_info:
+    type: object
+    description: "Information about the analyzed video"
+    properties:
+      total_frames:
+        type: integer
+        description: "Total number of frames in video"
+        example: 3000
+      fps:
+        type: number
+        description: "Frames per second"
+        example: 30.0
+      duration_seconds:
+        type: number
+        description: "Duration of video in seconds"
+        example: 100.0
+      resolution:
+        type: string
+        description: "Video resolution"
+        example: "1920x1080"
+  analysis_summary:
+    type: object
+    description: "Summary of visual analysis"
+    properties:
+      frames_analyzed:
+        type: integer
+        description: "Number of frames analyzed"
+        example: 200
+      frame_interval:
+        type: integer
+        description: "Frame interval used for analysis"
+        example: 15
+      frames_with_fire:
+        type: integer
+        description: "Number of frames where fire was detected"
+        example: 45
+      fire_detection_percentage:
+        type: number
+        description: "Percentage of analyzed frames with fire"
+        example: 22.5
+      total_detections:
+        type: integer
+        description: "Total number of fire detections across all frames"
+        example: 78
+  audio_analysis:
+    type: object
+    description: "Audio classification results"
+    properties:
+      primary_classification:
+        type: object
+        description: "Primary audio classification"
+        properties:
+          label:
+            type: string
+            description: "Audio class label"
+            example: "Fire alarm"
+          confidence:
+            type: number
+            description: "Confidence score (0.0 - 1.0)"
+            minimum: 0.0
+            maximum: 1.0
+            example: 0.8532
+      top_classifications:
+        type: array
+        description: "Top K audio classifications"
+        items:
+          type: object
+          properties:
+            label:
+              type: string
+              description: "Audio class label"
+              example: "Smoke detector"
+            confidence:
+              type: number
+              description: "Confidence score"
+              example: 0.0823
+      audio_duration_seconds:
+        type: number
+        description: "Duration of audio in seconds"
+        example: 45.2
+      message:
+        type: string
+        description: "Message if audio analysis was not possible"
+        example: "No audio track found in video"
+  detections:
+    type: array
+    description: "Frame-by-frame fire detections"
+    items:
+      type: object
+      properties:
+        frame:
+          type: integer
+          description: "Frame number"
+          example: 150
+        timestamp:
+          type: number
+          description: "Timestamp in seconds"
+          example: 5.0
+        detections:
+          type: array
+          description: "Detections in this frame"
+          items:
+            type: object
+            properties:
+              class:
+                type: string
+                description: "Detected class name"
+                example: "fire"
+              confidence:
+                type: number
+                description: "Detection confidence (0.0 - 1.0)"
+                minimum: 0.0
+                maximum: 1.0
+                example: 0.9234
+              bbox:
+                type: object
+                description: "Bounding box coordinates"
+                properties:
+                  x1:
+                    type: number
+                    description: "Top-left x coordinate"
+                    example: 245.67
+                  y1:
+                    type: number
+                    description: "Top-left y coordinate"
+                    example: 123.45
+                  x2:
+                    type: number
+                    description: "Bottom-right x coordinate"
+                    example: 456.78
+                  y2:
+                    type: number
+                    description: "Bottom-right y coordinate"
+                    example: 345.67
+              timestamp:
+                type: number
+                description: "Timestamp of detection in seconds"
+                example: 5.0
+required:
+  - status
+  - type

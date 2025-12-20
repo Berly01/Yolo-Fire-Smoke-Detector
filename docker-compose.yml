@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  yolo-fire-detection:
+    build: .
+    container_name: yolo-fire-api
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/tmp/uploads
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CUDA_VISIBLE_DEVICES=0
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
